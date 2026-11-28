@@ -29,7 +29,6 @@ jobs:
       run: |
         npm install
         npm run build
-        chmod -R 775 ./dist/
 
     - name: 📂 Sync files via SCP
       uses: appleboy/scp-action@v0.1.7
