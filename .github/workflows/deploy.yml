@@ -27,7 +27,7 @@ jobs:
         VITE_LOGIN_ID_PERSONNEL: "${{ secrets.VITE_LOGIN_ID_PERSONNEL }}"
         VITE_LOGIN_PASSWORD: "${{ secrets.VITE_LOGIN_PASSWORD }}"
       run: |
-        npm ci
+        npm install
         npm run build
         chmod -R 775 ./dist/
 
