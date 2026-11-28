@@ -7,19 +7,19 @@ on:
 
 jobs:
   web-deploy:
-    name: 🎉 Deploy
+    name: Deploy
     runs-on: ubuntu-latest
     steps:
-    - name: 🚚 Get latest code
+    - name: Get latest code
       uses: actions/checkout@v4
 
-    - name: ⚙️ Use Node.js
+    - name: Use Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '24'
         cache: 'npm'
 
-    - name: 🔨 Install dependencies and Build
+    - name: Install dependencies and Build
       env:
         VITE_API_URL: "${{ secrets.VITE_API_URL }}"
         VITE_SISE_MALI_API_URL: "${{ secrets.VITE_SISE_MALI_API_URL }}"
@@ -30,12 +30,12 @@ jobs:
         npm install
         npm run build
 
-    - name: 📂 Sync files via SCP
+    - name: Sync files via SCP
       uses: appleboy/scp-action@v0.1.7
       with:
         host: ${{ secrets.SSH_HOST }}
         username: ${{ secrets.SSH_USERNAME }}
         password: ${{ secrets.SSH_PASSWORD }}
         source: "dist/*"
-        target: "/"
+        target: "/var/www/sise-mali.net/carto/"
         strip_components: 1
