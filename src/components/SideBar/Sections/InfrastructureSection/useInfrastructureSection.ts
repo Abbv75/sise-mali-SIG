@@ -1,14 +1,25 @@
 import { useState, useMemo } from 'react'
-import { useGetInfrastructures } from '@/services/infrastructureService'
+import {
+  useGetInfrastructures,
+  useGetTypesInfrastructures,
+} from '@/services/infrastructureService'
 import { useInfrastructureStore } from '@/stores/infrastructure/useInfrastructureStore'
+import { usePolitiqueProgrammeProjetStore } from '@/stores/politiqueProgrammeProjet/usePolitiqueProgrammeProjetStore'
 
 export function useInfrastructureSection() {
   const { data: infrastructuresRaw = [], isLoading: infrastructuresLoading } =
     useGetInfrastructures()
+  const { data: typesInfrastructures = [] } = useGetTypesInfrastructures()
+  const selectedProgrammeProjet = usePolitiqueProgrammeProjetStore(
+    (state) => state.selectedProgrammeProjet
+  )
 
   const selectedInfrastructureIds = useInfrastructureStore(
     (state) => state.selectedInfrastructureIds
   )
+  const selectedTypeIds = useInfrastructureStore((state) => state.selectedTypeIds)
+  const toggleTypeFilter = useInfrastructureStore((state) => state.toggleTypeFilter)
+  const clearTypeFilters = useInfrastructureStore((state) => state.clearTypeFilters)
   const toggleInfrastructure = useInfrastructureStore(
     (state) => state.toggleInfrastructure
   )
@@ -18,10 +29,27 @@ export function useInfrastructureSection() {
 
   const [searchTerm, setSearchTerm] = useState('')
 
-  const filteredInfrastructures = useMemo(() => {
-    if (!searchTerm.trim()) return infrastructuresRaw
-    const lower = searchTerm.toLowerCase()
+  const projectInfrastructures = useMemo(() => {
+    if (!selectedProgrammeProjet) return []
     return infrastructuresRaw.filter(
+      (i) => Number(i.projet) === Number(selectedProgrammeProjet.id_projet)
+    )
+  }, [infrastructuresRaw, selectedProgrammeProjet])
+
+  const filteredInfrastructures = useMemo(() => {
+    let list = projectInfrastructures
+
+    if (selectedTypeIds.size > 0) {
+      list = list.filter(
+        (i) =>
+          i.type_infrastructure?.id_type_infrastructure != null &&
+          selectedTypeIds.has(i.type_infrastructure.id_type_infrastructure)
+      )
+    }
+
+    if (!searchTerm.trim()) return list
+    const lower = searchTerm.toLowerCase()
+    return list.filter(
       (i) =>
         i.nom_infrastructure?.toLowerCase().includes(lower) ||
         i.code_infrastructure?.toLowerCase().includes(lower) ||
@@ -29,14 +57,14 @@ export function useInfrastructureSection() {
         i.type_infrastructure?.intitule_type_infrastructure?.toLowerCase().includes(lower) ||
         i.localite?.intitule_loca?.toLowerCase().includes(lower)
     )
-  }, [infrastructuresRaw, searchTerm])
+  }, [projectInfrastructures, selectedTypeIds, searchTerm])
 
   const selectedCount = useMemo(
     () =>
-      infrastructuresRaw.filter((i) =>
+      projectInfrastructures.filter((i) =>
         selectedInfrastructureIds.has(i.id_infrastructure)
       ).length,
-    [infrastructuresRaw, selectedInfrastructureIds]
+    [projectInfrastructures, selectedInfrastructureIds]
   )
 
   const allInfrastructuresSelected =
@@ -53,7 +81,11 @@ export function useInfrastructureSection() {
   }
 
   return {
-    projectInfrastructures: infrastructuresRaw,
+    projectInfrastructures,
+    typesInfrastructures,
+    selectedTypeIds,
+    toggleTypeFilter,
+    clearTypeFilters,
     selectedCount,
     selectedInfrastructureIds,
     toggleInfrastructure,

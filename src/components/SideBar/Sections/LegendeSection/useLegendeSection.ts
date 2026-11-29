@@ -3,6 +3,7 @@ import { useZoneStore } from '@/stores/zone/useZoneStore'
 import { useLocaliteStore } from '@/stores/localite/useLocaliteStore'
 import { useUglStore } from '@/stores/ugl/useUglStore'
 import { useInfrastructureStore } from '@/stores/infrastructure/useInfrastructureStore'
+import { usePolitiqueProgrammeProjetStore } from '@/stores/politiqueProgrammeProjet/usePolitiqueProgrammeProjetStore'
 import { useMapStore } from '@/stores/map/useMapStore'
 import { useGetZonesCollecte } from '@/services/zoneService'
 import { useGetLocalites } from '@/services/localiteService'
@@ -31,6 +32,7 @@ export function useLegendeSection() {
 
   const { data: infrastructuresRaw = [] } = useGetInfrastructures()
   const selectedInfrastructureIds = useInfrastructureStore(state => state.selectedInfrastructureIds)
+  const selectedProgrammeProjet = usePolitiqueProgrammeProjetStore(state => state.selectedProgrammeProjet)
 
   const activeItems = useMemo(() => {
     const items: LegendeItemData[] = []
@@ -83,7 +85,11 @@ export function useLegendeSection() {
     })
 
     infrastructuresRaw.forEach(i => {
-      if (selectedInfrastructureIds.has(i.id_infrastructure)) {
+      if (
+        selectedProgrammeProjet &&
+        Number(i.projet) === Number(selectedProgrammeProjet.id_projet) &&
+        selectedInfrastructureIds.has(i.id_infrastructure)
+      ) {
         items.push({
           id: `infra-${i.id_infrastructure}`,
           label: i.nom_infrastructure,
@@ -95,7 +101,7 @@ export function useLegendeSection() {
     })
     
     return items
-  }, [zonesRaw, selectedZoneIds, localitesRaw, selectedLocaliteIds, uglsRaw, selectedUglIds, infrastructuresRaw, selectedInfrastructureIds])
+  }, [zonesRaw, selectedZoneIds, localitesRaw, selectedLocaliteIds, uglsRaw, selectedUglIds, infrastructuresRaw, selectedInfrastructureIds, selectedProgrammeProjet])
 
   const [searchTerm, setSearchTerm] = useState('')
 

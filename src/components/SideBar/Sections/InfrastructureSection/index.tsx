@@ -2,11 +2,16 @@ import { useState } from 'react'
 import { Loader2, CheckSquare, Square, Search, HardHat, ChevronDown } from 'lucide-react'
 import { useInfrastructureSection } from './useInfrastructureSection'
 import { InfrastructureItem } from './InfrastructureItem'
+import { TypeFilterMultiSelect } from './TypeFilterMultiSelect'
 import { cn } from '@/lib/utils'
 
 export function InfrastructureSection() {
   const {
     projectInfrastructures,
+    typesInfrastructures,
+    selectedTypeIds,
+    toggleTypeFilter,
+    clearTypeFilters,
     selectedCount,
     selectedInfrastructureIds,
     toggleInfrastructure,
@@ -63,6 +68,16 @@ export function InfrastructureSection() {
 
       {isOpen && (
         <div className="mt-2 space-y-1.5 border-l border-white/10 ml-3 pl-3">
+          {typesInfrastructures.length > 0 && (
+            <TypeFilterMultiSelect
+              types={typesInfrastructures}
+              selectedTypeIds={selectedTypeIds}
+              totalCount={projectInfrastructures.length}
+              onToggleType={toggleTypeFilter}
+              onClear={clearTypeFilters}
+            />
+          )}
+
           <div className="relative mb-2">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
             <input

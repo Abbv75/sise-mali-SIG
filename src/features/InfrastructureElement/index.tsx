@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import { ElementContainer } from '@/components/Cartographie/ElementContainer'
 import { useInfrastructureStore } from '@/stores/infrastructure/useInfrastructureStore'
 import { useGetInfrastructures } from '@/services/infrastructureService'
+import { usePolitiqueProgrammeProjetStore } from '@/stores/politiqueProgrammeProjet/usePolitiqueProgrammeProjetStore'
 import { useIconStore } from '@/stores/iconMap/useIconMapStore'
 import { useMapStore } from '@/stores/map/useMapStore'
 import { INFRASTRUCTURE_FIELD_KEYS } from '@/types'
@@ -14,6 +15,9 @@ function InfrastructureElementComponent() {
   const selectedInfrastructureIds = useInfrastructureStore(
     (state) => state.selectedInfrastructureIds
   )
+  const selectedProgrammeProjet = usePolitiqueProgrammeProjetStore(
+    (state) => state.selectedProgrammeProjet
+  )
   const { data: infrastructuresRaw = [] } = useGetInfrastructures()
 
   const layerStyle = useIconStore((state) => state.layerStyles.infrastructures)
@@ -24,11 +28,13 @@ function InfrastructureElementComponent() {
     () =>
       infrastructuresRaw.filter(
         (infra) =>
+          Boolean(selectedProgrammeProjet) &&
+          Number(infra.projet) === Number(selectedProgrammeProjet?.id_projet) &&
           selectedInfrastructureIds.has(infra.id_infrastructure) &&
           infra.latitude != null &&
           infra.longitude != null
       ),
-    [infrastructuresRaw, selectedInfrastructureIds]
+    [infrastructuresRaw, selectedInfrastructureIds, selectedProgrammeProjet]
   )
 
   if (activeInfrastructures.length === 0) return null

@@ -2,13 +2,17 @@ import { create } from 'zustand'
 
 interface InfrastructureStoreState {
   selectedInfrastructureIds: Set<number>
+  selectedTypeIds: Set<number>
   toggleInfrastructure: (id: number) => void
   toggleAllInfrastructures: (ids: number[], forceState?: boolean) => void
+  toggleTypeFilter: (typeId: number) => void
+  clearTypeFilters: () => void
   clearInfrastructures: () => void
 }
 
 export const useInfrastructureStore = create<InfrastructureStoreState>((set) => ({
   selectedInfrastructureIds: new Set<number>(),
+  selectedTypeIds: new Set<number>(),
 
   toggleInfrastructure: (id) =>
     set((state) => {
@@ -36,6 +40,16 @@ export const useInfrastructureStore = create<InfrastructureStoreState>((set) => 
 
       return { selectedInfrastructureIds: next }
     }),
+
+  toggleTypeFilter: (typeId) =>
+    set((state) => {
+      const next = new Set(state.selectedTypeIds)
+      if (next.has(typeId)) next.delete(typeId)
+      else next.add(typeId)
+      return { selectedTypeIds: next }
+    }),
+
+  clearTypeFilters: () => set({ selectedTypeIds: new Set() }),
 
   clearInfrastructures: () => set({ selectedInfrastructureIds: new Set() }),
 }))
