@@ -76,6 +76,10 @@ export const LAYER_COLORS = {
     color: '#25a80b',
     fillColor: '#25a80b',
   },
+  infrastructures: {
+    color: '#0284c7',
+    fillColor: '#0284c7',
+  },
 } as const
 
 // ─── Configuration des icônes de marqueurs ───────────────────────────────────
@@ -91,5 +95,9 @@ export const MARKER_ICONS = {
   ugl: {
     color: '#25a80b',
     label: 'UGL',
+  },
+  infrastructure: {
+    color: '#0284c7',
+    label: 'Infrastructure',
   },
 } as const

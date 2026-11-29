@@ -6,6 +6,7 @@ import { useExportStore } from '@/stores/export/useExportStore'
 // Sections Content
 import { UglSection } from './Sections/UglSection'
 import { ZoneSection } from './Sections/ZoneSection'
+import { InfrastructureSection } from './Sections/InfrastructureSection'
 import { LocaliteSection } from './Sections/LocaliteSection'
 import { StatsSection } from './Sections/StatsSection'
 import { OrdreAffichageSection } from './Sections/OrdreAffichageSection'
@@ -52,6 +53,7 @@ export function SidePanel({
                 <div className="pt-1 space-y-3">
                   <UglSection />
                   <ZoneSection />
+                  <InfrastructureSection />
                 </div>
               </PanelSection>
 

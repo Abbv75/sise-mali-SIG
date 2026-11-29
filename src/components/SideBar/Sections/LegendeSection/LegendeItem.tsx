@@ -51,7 +51,9 @@ export function LegendeItem({ item }: LegendeItemProps) {
             ? 'Zone agro-écologique'
             : item.type === 'ugls'
               ? 'UGL'
-              : 'Localité'}
+              : item.type === 'infrastructures'
+                ? 'Infrastructure'
+                : 'Localité'}
         </span>
       </div>
     </div>

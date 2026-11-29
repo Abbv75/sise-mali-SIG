@@ -2,15 +2,17 @@ import { useMemo, useState } from 'react'
 import { useZoneStore } from '@/stores/zone/useZoneStore'
 import { useLocaliteStore } from '@/stores/localite/useLocaliteStore'
 import { useUglStore } from '@/stores/ugl/useUglStore'
+import { useInfrastructureStore } from '@/stores/infrastructure/useInfrastructureStore'
 import { useMapStore } from '@/stores/map/useMapStore'
 import { useGetZonesCollecte } from '@/services/zoneService'
 import { useGetLocalites } from '@/services/localiteService'
 import { useGetUgl } from '@/services/uglService'
+import { useGetInfrastructures } from '@/services/infrastructureService'
 
 export interface LegendeItemData {
   id: string
   label: string
-  type: 'zones' | 'localites' | 'ugls'
+  type: 'zones' | 'localites' | 'ugls' | 'infrastructures'
   hasShape?: boolean
   hasCoords?: boolean
 }
@@ -26,6 +28,9 @@ export function useLegendeSection() {
 
   const { data: uglsRaw = [] } = useGetUgl()
   const selectedUglIds = useUglStore(state => state.selectedUglIds)
+
+  const { data: infrastructuresRaw = [] } = useGetInfrastructures()
+  const selectedInfrastructureIds = useInfrastructureStore(state => state.selectedInfrastructureIds)
 
   const activeItems = useMemo(() => {
     const items: LegendeItemData[] = []
@@ -76,9 +81,21 @@ export function useLegendeSection() {
         items.push({ id: `ugl-${u.id_ugl}`, label: u.abrege_ugl || u.nom_ugl, type: 'ugls' })
       }
     })
+
+    infrastructuresRaw.forEach(i => {
+      if (selectedInfrastructureIds.has(i.id_infrastructure)) {
+        items.push({
+          id: `infra-${i.id_infrastructure}`,
+          label: i.nom_infrastructure,
+          type: 'infrastructures',
+          hasShape: false,
+          hasCoords: i.latitude != null && i.longitude != null,
+        })
+      }
+    })
     
     return items
-  }, [zonesRaw, selectedZoneIds, localitesRaw, selectedLocaliteIds, uglsRaw, selectedUglIds])
+  }, [zonesRaw, selectedZoneIds, localitesRaw, selectedLocaliteIds, uglsRaw, selectedUglIds, infrastructuresRaw, selectedInfrastructureIds])
 
   const [searchTerm, setSearchTerm] = useState('')
 

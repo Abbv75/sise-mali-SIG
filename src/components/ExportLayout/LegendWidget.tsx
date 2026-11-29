@@ -84,6 +84,7 @@ export function LegendWidget({ onClose }: LegendWidgetProps) {
     zones: '#FCD116',
     localites: '#CE1126',
     ugls: '#25a80b',
+    infrastructures: '#0284c7',
   }
 
   return (

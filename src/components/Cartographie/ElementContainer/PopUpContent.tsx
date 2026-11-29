@@ -13,6 +13,9 @@ function formatPopUpValue(val: unknown): string {
     if (obj.intitule_loca) return String(obj.intitule_loca)
     if (obj.nom_zone) return String(obj.nom_zone)
     if (obj.nom_ugl) return String(obj.nom_ugl)
+    if (obj.intitule_type_infrastructure) return String(obj.intitule_type_infrastructure)
+    if (obj.intitule_bureau) return String(obj.intitule_bureau)
+    if (obj.intitule_entreprise) return String(obj.intitule_entreprise)
     return '—'
   }
   return String(val)

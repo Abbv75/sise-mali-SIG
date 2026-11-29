@@ -14,6 +14,7 @@ import {
 import { LocaliteElement } from '@/features/LocaliteElement'
 import { ZoneElement } from '@/features/ZoneElement'
 import { UglElement } from '@/features/UglElement'
+import { InfrastructureElement } from '@/features/InfrastructureElement'
 import { MinimapControl } from './MinimapControl'
 import 'leaflet/dist/leaflet.css'
 
@@ -105,6 +106,7 @@ export function MapPanel({ panelOpen }: MapPanelProps) {
         <UglElement />
         <ZoneElement />
         <LocaliteElement />
+        <InfrastructureElement />
       </MapContainer>
     </div>
   )

@@ -16,9 +16,10 @@ export function useElementEditorDrawer() {
   const { data: localitesRaw = [] } = useGetLocalites()
   const { data: zonesRaw = [] } = useGetZonesCollecte()
 
-  let layer: 'localites' | 'zones' | 'ugls' = 'localites'
+  let layer: 'localites' | 'zones' | 'ugls' | 'infrastructures' = 'localites'
   if (editingId?.startsWith('zone-')) layer = 'zones'
   else if (editingId?.startsWith('ugl-')) layer = 'ugls'
+  else if (editingId?.startsWith('infra-')) layer = 'infrastructures'
 
   const style = editingId ? resolveStyle(layer, editingId) : null
 

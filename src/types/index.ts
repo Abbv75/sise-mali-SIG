@@ -20,6 +20,15 @@ export type {
 // ─── UGL ──────────────────────────────────────────────────────────────────────
 export type { Ugl } from './ugl'
 
+// ─── Infrastructure ───────────────────────────────────────────────────────────
+export type {
+  Infrastructure,
+  TypeInfrastructure,
+  BureauControle,
+  EntrepriseTravaux,
+  InfrastructureLocalite,
+} from './infrastructure'
+
 // ─── Politique & Programme/Projet ─────────────────────────────────────────────
 export type {
   Politique,
@@ -80,6 +89,21 @@ export const ZONE_FIELD_KEYS: FieldKey[] = [
   { originaleName: 'nom_zone', renamed: 'Zone agro-écologique' },
   { originaleName: 'code_zone', renamed: 'Code' },
   { originaleName: 'type_zone', renamed: 'Type' },
+]
+
+// ─── Constante fieldKeyListe pour Infrastructures ─────────────────────────────
+export const INFRASTRUCTURE_FIELD_KEYS: FieldKey[] = [
+  { originaleName: 'nom_infrastructure', renamed: 'Infrastructure' },
+  { originaleName: 'code_infrastructure', renamed: 'Code' },
+  { originaleName: 'type_infrastructure', renamed: 'Type' },
+  { originaleName: 'localite', renamed: 'Localité' },
+  { originaleName: 'maitre_ouvrage', renamed: "Maître d'ouvrage" },
+  { originaleName: 'entreprise_travaux', renamed: 'Entreprise' },
+  { originaleName: 'bureau_controle', renamed: 'Bureau de contrôle' },
+  { originaleName: 'cout_infrastructure', renamed: 'Coût (FCFA)' },
+  { originaleName: 'date_debut_prevue', renamed: 'Date début prévue' },
+  { originaleName: 'date_fin_prevue', renamed: 'Date fin prévue' },
+  { originaleName: 'delai_consomme', renamed: 'Délai consommé (%)' },
 ]
 
 

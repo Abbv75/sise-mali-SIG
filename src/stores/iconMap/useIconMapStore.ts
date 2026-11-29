@@ -33,8 +33,16 @@ export const DEFAULT_UGL_STYLE: MapElementStyle = {
   displayMode: 'point',
 }
 
+export const DEFAULT_INFRASTRUCTURE_STYLE: MapElementStyle = {
+  iconName: 'hard-hat',
+  color: '#ffffff',
+  bgColor: '#0284c7',
+  size: 28,
+  displayMode: 'point',
+}
+
 // Styles par couche (s'applique à tous les éléments de la couche si pas d'override individuel)
-type LayerKey = 'localites' | 'zones' | 'ugls'
+type LayerKey = 'localites' | 'zones' | 'ugls' | 'infrastructures'
 
 interface IconStoreState {
   set: {
@@ -71,6 +79,7 @@ export const useIconStore = create<IconStoreState>((set, get) => ({
     localites: DEFAULT_STYLE,
     zones: DEFAULT_ZONE_STYLE,
     ugls: DEFAULT_UGL_STYLE,
+    infrastructures: DEFAULT_INFRASTRUCTURE_STYLE,
   },
 
   elementStyles: {},
@@ -96,7 +105,9 @@ export const useIconStore = create<IconStoreState>((set, get) => ({
             ? DEFAULT_ZONE_STYLE
             : layer === 'ugls'
               ? DEFAULT_UGL_STYLE
-              : DEFAULT_STYLE,
+              : layer === 'infrastructures'
+                ? DEFAULT_INFRASTRUCTURE_STYLE
+                : DEFAULT_STYLE,
       },
     }))
   },
@@ -107,7 +118,9 @@ export const useIconStore = create<IconStoreState>((set, get) => ({
         ? 'zones'
         : elementId.startsWith('ugl-')
           ? 'ugls'
-          : 'localites'
+          : elementId.startsWith('infra-')
+            ? 'infrastructures'
+            : 'localites'
       const base = state.elementStyles[elementId] || state.layerStyles[layer]
       return {
         elementStyles: {
