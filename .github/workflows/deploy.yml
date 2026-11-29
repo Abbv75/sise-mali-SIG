@@ -23,7 +23,6 @@ jobs:
       env:
         VITE_API_URL: "${{ secrets.VITE_API_URL }}"
         VITE_SISE_MALI_API_URL: "${{ secrets.VITE_SISE_MALI_API_URL }}"
-        VITE_SIMANDOU_API_URL: "${{ secrets.VITE_SIMANDOU_API_URL }}"
         VITE_LOGIN_ID_PERSONNEL: "${{ secrets.VITE_LOGIN_ID_PERSONNEL }}"
         VITE_LOGIN_PASSWORD: "${{ secrets.VITE_LOGIN_PASSWORD }}"
       run: |

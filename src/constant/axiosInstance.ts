@@ -7,15 +7,6 @@ const API_CONFIG = {
     baseUrl:
       import.meta.env.VITE_API_URL ||
       import.meta.env.VITE_SISE_MALI_API_URL ||
-      import.meta.env.VITE_SIMANDOU_API_URL ||
-      'https://api.sise-mali.net',
-  },
-  simandou: {
-    proxy: '/api-sise-mali',
-    baseUrl:
-      import.meta.env.VITE_API_URL ||
-      import.meta.env.VITE_SISE_MALI_API_URL ||
-      import.meta.env.VITE_SIMANDOU_API_URL ||
       'https://api.sise-mali.net',
   },
 }
