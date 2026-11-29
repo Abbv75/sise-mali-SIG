@@ -2,13 +2,35 @@ import { LogoGroup } from '@/components/Header/LogoGroup'
 import { Flag } from './Flag'
 import { PolitiqueProgrammeProjetSelector } from './PolitiqueProgrammeProjetSelector'
 import { useIframeStore } from '@/stores/iframe/useIframeStore'
+import { usePolitiqueProgrammeProjetStore } from '@/stores/politiqueProgrammeProjet/usePolitiqueProgrammeProjetStore'
 
 interface HeaderProps {
   forceShow?: boolean
+  hideSelector?: boolean
 }
 
-export function Header({ forceShow }: HeaderProps = {}) {
+export function Header({ forceShow, hideSelector = false }: HeaderProps = {}) {
   const showHeader = useIframeStore((state) => state.showHeader)
+  const selectedPolitique = usePolitiqueProgrammeProjetStore((s) => s.selectedPolitique)
+  const selectedProgrammeProjet = usePolitiqueProgrammeProjetStore(
+    (s) => s.selectedProgrammeProjet
+  )
+
+  const politiqueLabel =
+    selectedPolitique?.sigle_programme || selectedPolitique?.nom_programme
+  const programmeProjetLabel =
+    selectedProgrammeProjet?.sigle_projet || selectedProgrammeProjet?.intitule_projet
+
+  const exportSubtitle =
+    politiqueLabel && programmeProjetLabel
+      ? `${politiqueLabel} > ${programmeProjetLabel}`
+      : politiqueLabel ||
+        programmeProjetLabel ||
+        'Projection des données provenant du module de suivi-évaluation'
+
+  const subtitleText = hideSelector
+    ? exportSubtitle
+    : 'Projection des données provenant du module de suivi-évaluation'
 
   if (!showHeader && !forceShow) {
     return null
@@ -33,8 +55,8 @@ export function Header({ forceShow }: HeaderProps = {}) {
       <div className="bg-gold-grain flex-1 h-[70px] flex items-center justify-end pr-3 z-10 relative shadow-inner">
 
         <div className="flex items-center gap-3 md:gap-4 mr-3 relative z-10">
-          {/* Sélecteur affiché juste à côté du titre */}
-          <PolitiqueProgrammeProjetSelector />
+          {/* Sélecteur affiché juste à côté du titre (masqué en mode export) */}
+          {!hideSelector && <PolitiqueProgrammeProjetSelector />}
 
           {/* Bloc Titre et sous-titre */}
           <div className="flex flex-col items-end justify-center text-right pr-1">
@@ -42,7 +64,7 @@ export function Header({ forceShow }: HeaderProps = {}) {
               Module SIG du projet SISE-Mali
             </h1>
             <p className="text-slate-900 text-[10px] md:text-[12px] lg:text-[13px] font-extrabold tracking-wide mt-0.5 drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]">
-              Projection des données provenant du module de suivi-évaluation
+              {subtitleText}
             </p>
           </div>
         </div>

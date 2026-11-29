@@ -186,7 +186,7 @@ export function ExportCanvas({ pageRef, clearAllRef }: ExportCanvasProps) {
         >
           {showPageHeader && (
           <div className="shrink-0 relative z-30" style={{ height: 70 }}>
-            <Header forceShow />
+            <Header forceShow hideSelector />
           </div>
         )}
 
