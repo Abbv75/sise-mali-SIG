@@ -1,4 +1,4 @@
-export interface Programme {
+export interface Politique {
   id_programme: number
   code_programme: string
   sigle_programme: string
@@ -11,7 +11,7 @@ export interface Programme {
   id_nbc_programme?: number | null
 }
 
-export interface ProjetZoneLoca {
+export interface ProgrammeProjetZoneLoca {
   id_loca: number
   code_loca?: string
   intitule_loca: string
@@ -37,13 +37,13 @@ export interface ProjetZoneLoca {
   } | null
 }
 
-export interface ProjetType {
+export interface ProgrammeProjetType {
   id_type_projet: number
   code_type_projet: string
   nom_type_projet: string
 }
 
-export interface Projet {
+export interface ProgrammeProjet {
   id_projet: number
   code_projet: string
   sigle_projet: string
@@ -65,9 +65,9 @@ export interface Projet {
   etat_financement?: string | null
   secteur_projet?: string | null
   envergure_projet?: string | null
-  type_projet?: ProjetType | null
-  programme_projet?: Programme | number | null
-  zone_projet?: ProjetZoneLoca[]
+  type_projet?: ProgrammeProjetType | null
+  programme_projet?: Politique | number | null
+  zone_projet?: ProgrammeProjetZoneLoca[]
   budget_projet?: number
   montant_total_decaisse?: number
   nombre_ptbas?: number

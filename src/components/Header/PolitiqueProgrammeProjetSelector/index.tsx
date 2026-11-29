@@ -1,41 +1,41 @@
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useProgrammeProjetSelector } from './useProgrammeProjetSelector'
+import { usePolitiqueProgrammeProjetSelector } from './usePolitiqueProgrammeProjetSelector'
 import { SelectorTrigger } from './SelectorTrigger'
-import { ProgrammeColumn } from './ProgrammeColumn'
-import { ProjetColumn } from './ProjetColumn'
+import { PolitiqueColumn } from './PolitiqueColumn'
+import { ProgrammeProjetColumn } from './ProgrammeProjetColumn'
 
-export function ProgrammeProjetSelector() {
+export function PolitiqueProgrammeProjetSelector() {
   const {
     isOpen,
     setIsOpen,
     toggleOpen,
     containerRef,
-    programmesLoading,
-    filteredProgrammes,
-    programmeSearch,
-    setProgrammeSearch,
-    projetsLoading,
-    filteredProjets,
-    projetSearch,
-    setProjetSearch,
-    selectedProgramme,
-    selectedProjet,
-    viewedProgramme,
-    effectiveProgrammeId,
-    setViewedProgrammeId,
+    politiquesLoading,
+    filteredPolitiques,
+    politiqueSearch,
+    setPolitiqueSearch,
+    programmesProjetsLoading,
+    filteredProgrammesProjets,
+    programmeProjetSearch,
+    setProgrammeProjetSearch,
+    selectedPolitique,
+    selectedProgrammeProjet,
+    viewedPolitique,
+    effectivePolitiqueId,
+    setViewedPolitiqueId,
     hasSplitPane,
-    handleSelectProjet,
-  } = useProgrammeProjetSelector()
+    handleSelectProgrammeProjet,
+  } = usePolitiqueProgrammeProjetSelector()
 
   return (
     <div ref={containerRef} className="relative">
       <SelectorTrigger
         isOpen={isOpen}
         toggleOpen={toggleOpen}
-        selectedProgramme={selectedProgramme}
-        selectedProjet={selectedProjet}
+        selectedPolitique={selectedPolitique}
+        selectedProgrammeProjet={selectedProgrammeProjet}
       />
 
       {isOpen &&
@@ -57,7 +57,7 @@ export function ProgrammeProjetSelector() {
               {/* En-tête */}
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15 bg-[#007e52]">
                 <h2 className="text-sm font-bold uppercase tracking-wider">
-                  Sélection du Programme & Projet
+                  Sélection Politique & Programme/Projet
                 </h2>
                 <button
                   type="button"
@@ -71,26 +71,26 @@ export function ProgrammeProjetSelector() {
 
               {/* Corps scindé en 2 colonnes */}
               <div className="flex flex-1 min-h-0 divide-x divide-white/15 overflow-hidden">
-                <ProgrammeColumn
-                  programmes={filteredProgrammes}
-                  isLoading={programmesLoading}
-                  search={programmeSearch}
-                  setSearch={setProgrammeSearch}
-                  viewedProgrammeId={effectiveProgrammeId}
-                  selectedProgrammeId={selectedProgramme?.id_programme}
-                  onViewProgramme={(id) => setViewedProgrammeId(id)}
+                <PolitiqueColumn
+                  politiques={filteredPolitiques}
+                  isLoading={politiquesLoading}
+                  search={politiqueSearch}
+                  setSearch={setPolitiqueSearch}
+                  viewedPolitiqueId={effectivePolitiqueId}
+                  selectedPolitiqueId={selectedPolitique?.id_programme}
+                  onViewPolitique={(id) => setViewedPolitiqueId(id)}
                   isSplit={hasSplitPane}
                 />
 
                 {hasSplitPane && (
-                  <ProjetColumn
-                    viewedProgramme={viewedProgramme}
-                    projets={filteredProjets}
-                    isLoading={projetsLoading}
-                    search={projetSearch}
-                    setSearch={setProjetSearch}
-                    selectedProjetId={selectedProjet?.id_projet}
-                    onSelectProjet={handleSelectProjet}
+                  <ProgrammeProjetColumn
+                    viewedPolitique={viewedPolitique}
+                    programmesProjets={filteredProgrammesProjets}
+                    isLoading={programmesProjetsLoading}
+                    search={programmeProjetSearch}
+                    setSearch={setProgrammeProjetSearch}
+                    selectedProgrammeProjetId={selectedProgrammeProjet?.id_projet}
+                    onSelectProgrammeProjet={handleSelectProgrammeProjet}
                   />
                 )}
               </div>
@@ -98,12 +98,18 @@ export function ProgrammeProjetSelector() {
               {/* Pied de modal */}
               <div className="flex items-center justify-between px-5 py-3 border-t border-white/15 bg-[#007e52]">
                 <div className="text-xs text-white/80 truncate max-w-[500px]">
-                  {selectedProjet ? (
+                  {selectedProgrammeProjet ? (
                     <span>
-                      Actif : <strong className="text-[#FCD116]">{selectedProgramme?.sigle_programme || 'Prog'}</strong> &gt; {selectedProjet.sigle_projet || selectedProjet.intitule_projet}
+                      Actif :{' '}
+                      <strong className="text-[#FCD116]">
+                        {selectedPolitique?.sigle_programme || 'Pol'}
+                      </strong>{' '}
+                      &gt;{' '}
+                      {selectedProgrammeProjet.sigle_projet ||
+                        selectedProgrammeProjet.intitule_projet}
                     </span>
                   ) : (
-                    <span>Aucun projet sélectionné</span>
+                    <span>Aucun programme/projet sélectionné</span>
                   )}
                 </div>
 

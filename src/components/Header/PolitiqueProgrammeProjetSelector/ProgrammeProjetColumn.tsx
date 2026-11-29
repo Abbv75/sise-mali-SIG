@@ -1,42 +1,42 @@
 import { Search, X, Loader2, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { Programme, Projet } from '@/types/programmeProjet'
+import type { Politique, ProgrammeProjet } from '@/types/politiqueProgrammeProjet'
 
-interface ProjetColumnProps {
-  viewedProgramme: Programme | null
-  projets: Projet[]
+interface ProgrammeProjetColumnProps {
+  viewedPolitique: Politique | null
+  programmesProjets: ProgrammeProjet[]
   isLoading: boolean
   search: string
   setSearch: (value: string) => void
-  selectedProjetId?: number
-  onSelectProjet: (projet: Projet) => void
+  selectedProgrammeProjetId?: number
+  onSelectProgrammeProjet: (programmeProjet: ProgrammeProjet) => void
 }
 
-export function ProjetColumn({
-  viewedProgramme,
-  projets,
+export function ProgrammeProjetColumn({
+  viewedPolitique,
+  programmesProjets,
   isLoading,
   search,
   setSearch,
-  selectedProjetId,
-  onSelectProjet,
-}: ProjetColumnProps) {
+  selectedProgrammeProjetId,
+  onSelectProgrammeProjet,
+}: ProgrammeProjetColumnProps) {
   return (
     <div className="w-full md:w-1/2 flex flex-col min-h-0 p-4 border-t md:border-t-0 md:border-l border-white/15 bg-black/10">
       {/* En-tête */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5 min-w-0 pr-2">
           <span className="text-xs font-bold uppercase tracking-wider text-white truncate">
-            Projets
+            Programmes/Projets
           </span>
-          {viewedProgramme?.sigle_programme && (
+          {viewedPolitique?.sigle_programme && (
             <span className="text-xs font-bold text-[#FCD116] truncate">
-              ({viewedProgramme.sigle_programme})
+              ({viewedPolitique.sigle_programme})
             </span>
           )}
         </div>
         <span className="text-[11px] text-white/50 shrink-0">
-          {projets.length} projet(s)
+          {programmesProjets.length} programme(s)/projet(s)
         </span>
       </div>
 
@@ -45,7 +45,7 @@ export function ProjetColumn({
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40 pointer-events-none" />
         <input
           type="text"
-          placeholder="Rechercher un projet..."
+          placeholder="Rechercher un programme/projet..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full bg-black/20 border border-white/15 rounded-md pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:ring-1 focus:ring-[#FCD116]"
@@ -61,27 +61,27 @@ export function ProjetColumn({
         )}
       </div>
 
-      {/* Liste des projets */}
+      {/* Liste des programmes/projets */}
       <div className="flex-1 min-h-0 overflow-y-auto carto-panel-scroll space-y-1.5 pr-1">
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-white/60 text-xs">
             <Loader2 className="w-4 h-4 animate-spin text-[#FCD116]" />
-            <span>Chargement des projets...</span>
+            <span>Chargement des programmes/projets...</span>
           </div>
-        ) : projets.length === 0 ? (
+        ) : programmesProjets.length === 0 ? (
           <div className="py-10 text-center text-white/40 text-xs italic">
             {search
-              ? 'Aucun projet ne correspond à cette recherche.'
-              : 'Aucun projet rattaché à ce programme.'}
+              ? 'Aucun programme/projet ne correspond à cette recherche.'
+              : 'Aucun programme/projet rattaché à cette politique.'}
           </div>
         ) : (
-          projets.map((proj) => {
-            const isSelected = selectedProjetId === proj.id_projet
+          programmesProjets.map((proj) => {
+            const isSelected = selectedProgrammeProjetId === proj.id_projet
 
             return (
               <div
                 key={proj.id_projet}
-                onClick={() => onSelectProjet(proj)}
+                onClick={() => onSelectProgrammeProjet(proj)}
                 className={cn(
                   'flex items-center justify-between p-2.5 rounded-md cursor-pointer transition-colors text-left border',
                   isSelected

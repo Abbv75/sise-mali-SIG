@@ -1,6 +1,6 @@
 import { LogoGroup } from '@/components/Header/LogoGroup'
 import { Flag } from './Flag'
-import { ProgrammeProjetSelector } from './ProgrammeProjetSelector'
+import { PolitiqueProgrammeProjetSelector } from './PolitiqueProgrammeProjetSelector'
 import { useIframeStore } from '@/stores/iframe/useIframeStore'
 
 interface HeaderProps {
@@ -29,12 +29,12 @@ export function Header({ forceShow }: HeaderProps = {}) {
         </div>
       </div>
 
-      {/* 2. Zone Droite (Sélecteur Projets + Textes & Drapeau) - Effet Or avec motif de grain */}
+      {/* 2. Zone Droite (Sélecteur Politique / Programme/Projet + Textes & Drapeau) - Effet Or avec motif de grain */}
       <div className="bg-gold-grain flex-1 h-[70px] flex items-center justify-end pr-3 z-10 relative shadow-inner">
 
         <div className="flex items-center gap-3 md:gap-4 mr-3 relative z-10">
           {/* Sélecteur affiché juste à côté du titre */}
-          <ProgrammeProjetSelector />
+          <PolitiqueProgrammeProjetSelector />
 
           {/* Bloc Titre et sous-titre */}
           <div className="flex flex-col items-end justify-center text-right pr-1">

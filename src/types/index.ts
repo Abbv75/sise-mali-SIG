@@ -20,8 +20,13 @@ export type {
 // ─── UGL ──────────────────────────────────────────────────────────────────────
 export type { Ugl } from './ugl'
 
-// ─── Programme & Projet ───────────────────────────────────────────────────────
-export type { Programme, Projet, ProjetZoneLoca, ProjetType } from './programmeProjet'
+// ─── Politique & Programme/Projet ─────────────────────────────────────────────
+export type {
+  Politique,
+  ProgrammeProjet,
+  ProgrammeProjetZoneLoca,
+  ProgrammeProjetType,
+} from './politiqueProgrammeProjet'
 
 // ─── Style d'icône ────────────────────────────────────────────────────────────
 export interface MapElementStyle {
