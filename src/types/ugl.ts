@@ -6,6 +6,6 @@ export interface Ugl {
   nom_ugl: string
   abrege_ugl: string
   couleur_ugl: string
-  chef_lieu_ugl: Localite | null
-  region_concerne_ugl: Localite[]
+  chef_lieu_ugl: number | Localite | null
+  region_concerne_ugl: (number | Localite)[]
 }

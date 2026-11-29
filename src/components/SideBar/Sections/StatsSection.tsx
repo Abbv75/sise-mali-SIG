@@ -1,17 +1,26 @@
 import { BarChart2 } from 'lucide-react'
 import { PanelSection } from '../Components/PanelSection'
 import { useGetUgl } from '@/services/uglService'
+import { useGetLocalites } from '@/services/localiteService'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
 import { useMemo } from 'react'
 
 export function StatsSection() {
   const { data: uglsRaw = [] } = useGetUgl()
+  const { data: localitesRaw = [] } = useGetLocalites()
 
   // Préparer les données pour le graphique "Répartition par chef-lieu (ou région)"
   const pieData = useMemo(() => {
+    const localiteMap = new Map(localitesRaw.map((l) => [l.id_loca, l.intitule_loca]))
     const counts = new Map<string, number>()
     uglsRaw.forEach(ugl => {
-      const locationName = ugl.chef_lieu_ugl?.intitule_loca || 'Non défini'
+      let locationName = 'Non défini'
+      if (ugl.chef_lieu_ugl) {
+        locationName =
+          typeof ugl.chef_lieu_ugl === 'object'
+            ? ugl.chef_lieu_ugl.intitule_loca
+            : localiteMap.get(ugl.chef_lieu_ugl) || 'Non défini'
+      }
       counts.set(locationName, (counts.get(locationName) || 0) + 1)
     })
     
@@ -19,7 +28,7 @@ export function StatsSection() {
     return Array.from(counts.entries())
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
-  }, [uglsRaw])
+  }, [uglsRaw, localitesRaw])
 
   // Couleurs pour le pie chart (adaptées pour contraster avec le fond vert de la barre latérale)
   const COLORS = ['#FCD116', '#ffffff', '#3b82f6', '#f97316', '#a78bfa', '#2dd4bf', '#f43f5e']

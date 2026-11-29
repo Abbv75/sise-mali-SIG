@@ -1,3 +1,19 @@
+import L from 'leaflet'
+
+export function getGeoJSONCenter(geojson: any): [number, number] | null {
+  if (!geojson) return null
+  try {
+    const bounds = L.geoJSON(geojson).getBounds()
+    if (bounds.isValid()) {
+      const center = bounds.getCenter()
+      return [center.lat, center.lng]
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
 export function createInvertedGeoJSON(featureCollection: any) {
   if (!featureCollection || !featureCollection.features) return null
 

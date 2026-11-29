@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { Eye, Settings2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Ugl } from '@/types'
 import { useIconStore } from '@/stores/iconMap/useIconMapStore'
+import { useGetLocalites } from '@/services/localiteService'
 import { ICON_OPTIONS } from '@/components/CustomMapIcon'
 
 interface UglItemProps {
@@ -18,6 +20,17 @@ export function UglItem({ ugl, isSelected, toggleUgl }: UglItemProps) {
   const setEditingId = useIconStore((state) => state.setEditingId)
   
   const style = resolveStyle('ugls', elementId)
+  const { data: localitesRaw = [] } = useGetLocalites()
+
+  const chefLieuName = useMemo(() => {
+    if (!ugl.chef_lieu_ugl) return null
+    if (typeof ugl.chef_lieu_ugl === 'object') {
+      return ugl.chef_lieu_ugl.intitule_loca
+    }
+    return (
+      localitesRaw.find((l) => l.id_loca === ugl.chef_lieu_ugl)?.intitule_loca || null
+    )
+  }, [ugl.chef_lieu_ugl, localitesRaw])
   
   const PreviewIcon = ICON_OPTIONS[style.iconName as keyof typeof ICON_OPTIONS] || ICON_OPTIONS['building']
 
@@ -56,7 +69,7 @@ export function UglItem({ ugl, isSelected, toggleUgl }: UglItemProps) {
             {ugl.abrege_ugl || ugl.nom_ugl}
           </span>
           <span className="text-[9px] text-white/40 truncate">
-            {ugl.chef_lieu_ugl?.intitule_loca || 'Sans chef-lieu'} • {ugl.region_concerne_ugl?.length || 0} région(s)
+            {chefLieuName || 'Sans chef-lieu'} • {ugl.region_concerne_ugl?.length || 0} localité(s)
           </span>
         </div>
       </div>

@@ -1,55 +1,56 @@
 import { memo, useMemo } from 'react'
-import { Marker, Popup } from 'react-leaflet'
+import { Pane, Tooltip } from 'react-leaflet'
 import { useUglStore } from '@/stores/ugl/useUglStore'
 import { useGetUgl } from '@/services/uglService'
 import { useGetLocalites } from '@/services/localiteService'
 import { useIconStore } from '@/stores/iconMap/useIconMapStore'
 import { useMapStore } from '@/stores/map/useMapStore'
 import { createCustomMapIcon } from '@/components/CustomMapIcon'
+import { AsyncShapefileLayer } from '@/components/Cartographie/AsyncShapefileLayer'
+import { UglCenterMarker } from './UglCenterMarker'
+import type { Localite } from '@/types'
 
 function UglElementComponent() {
-  const selectedUglIds = useUglStore(state => state.selectedUglIds)
+  const selectedUglIds = useUglStore((state) => state.selectedUglIds)
   const { data: uglsRaw = [] } = useGetUgl()
   const { data: localitesRaw = [] } = useGetLocalites()
-  
-  useIconStore(state => state.layerStyles.ugls)
-  useIconStore(state => state.elementStyles)
-  const resolveStyle = useIconStore(state => state.resolveStyle)
 
-  // Memoize the mapping of id_loca to localite for quick lookup
+  useIconStore((state) => state.layerStyles.ugls)
+  useIconStore((state) => state.elementStyles)
+  const resolveStyle = useIconStore((state) => state.resolveStyle)
+
   const localiteMap = useMemo(() => {
-    const map = new Map()
-    localitesRaw.forEach(loc => map.set(loc.id_loca, loc))
+    const map = new Map<number, Localite>()
+    localitesRaw.forEach((loc) => map.set(loc.id_loca, loc))
     return map
   }, [localitesRaw])
 
-  const elementOrder = useMapStore(state => state.elementOrder)
+  const elementOrder = useMapStore((state) => state.elementOrder)
 
   const selectedUgls = useMemo(() => {
     if (selectedUglIds.size === 0) return []
-    const ugls = uglsRaw.filter(ugl => selectedUglIds.has(ugl.id_ugl))
-    
-    // Trier selon l'ordre global (du bas vers le haut)
+    const ugls = uglsRaw.filter((ugl) => selectedUglIds.has(ugl.id_ugl))
+
     return ugls.sort((a, b) => {
       let idxA = elementOrder.indexOf(`ugl-${a.id_ugl}`)
       let idxB = elementOrder.indexOf(`ugl-${b.id_ugl}`)
-      // S'ils ne sont pas dans le tableau, on les met à la fin
       if (idxA === -1) idxA = 9999
       if (idxB === -1) idxB = 9999
-      // Ordre décroissant pour que le premier soit affiché au-dessus
       return idxB - idxA
     })
   }, [selectedUglIds, uglsRaw, elementOrder])
 
   return (
     <>
-      {selectedUgls.map(ugl => {
+      {selectedUgls.map((ugl) => {
         const elementId = `ugl-${ugl.id_ugl}`
         const style = resolveStyle('ugls', elementId)
-        
-        // Ensure color fallback
         const bgColor = style.bgColor || ugl.couleur_ugl || '#25a80b'
-        
+
+        let orderIndex = elementOrder.indexOf(elementId)
+        if (orderIndex === -1) orderIndex = 99
+        const zIndex = 950 - orderIndex * 10
+
         const customIcon = createCustomMapIcon(
           style.iconName || 'building',
           style.color || '#ffffff',
@@ -57,39 +58,61 @@ function UglElementComponent() {
           style.size || 28
         )
 
-        // On affiche toutes les régions de cette UGL qui ont des coordonnées (soit direct, soit via localitesRaw)
-        const regionsToRender = ugl.region_concerne_ugl.map(region => {
-          let lat = region.latitude_loca
-          let lng = region.longitude_loca
+        const chefLieu =
+          ugl.chef_lieu_ugl != null
+            ? typeof ugl.chef_lieu_ugl === 'object'
+              ? ugl.chef_lieu_ugl
+              : localiteMap.get(ugl.chef_lieu_ugl)
+            : undefined
 
-          // Si null, on cherche dans le store complet des localités
-          if (lat == null || lng == null) {
-            const matchedLoc = localiteMap.get(region.id_loca)
-            if (matchedLoc) {
-              lat = matchedLoc.latitude_loca
-              lng = matchedLoc.longitude_loca
-            }
-          }
-          
-          return { ...region, lat, lng }
-        }).filter(r => r.lat != null && r.lng != null)
+        const resolvedRegions = (ugl.region_concerne_ugl || [])
+          .map((region) =>
+            typeof region === 'number' ? localiteMap.get(region) : region
+          )
+          .filter((r): r is Localite => Boolean(r))
 
         return (
           <div key={`ugl-group-${ugl.id_ugl}`}>
-            {regionsToRender.map(region => (
-              <Marker
-                key={`ugl-${ugl.id_ugl}-region-${region.id_loca}`}
-                position={[region.lat!, region.lng!]}
-                icon={customIcon}
-              >
-                <Popup>
-                  <div className="text-sm">
-                    <strong className="block mb-1">{ugl.nom_ugl} ({ugl.abrege_ugl})</strong>
-                    <div>Région: {region.intitule_loca}</div>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+            {/* Localités d'intervention (shapefiles) */}
+            {resolvedRegions
+              .filter(
+                (region) =>
+                  region.shape_file &&
+                  region.shape_file !== 'null' &&
+                  String(region.shape_file).trim() !== ''
+              )
+              .map((region) => (
+                <Pane
+                  key={`ugl-${ugl.id_ugl}-shape-${region.id_loca}`}
+                  name={`ugl-${ugl.id_ugl}-region-${region.id_loca}`}
+                  style={{ zIndex }}
+                >
+                  <AsyncShapefileLayer
+                    shapeFile={region.shape_file!}
+                    style={{
+                      fillColor: style.fillColor || bgColor,
+                      fillOpacity: style.fillOpacity ?? 0.35,
+                      color: style.borderColor || bgColor,
+                      weight: style.borderWeight ?? 2,
+                    }}
+                  >
+                    <Tooltip sticky>
+                      <div className="text-xs font-semibold">
+                        {ugl.abrege_ugl || ugl.nom_ugl} — {region.intitule_loca}
+                      </div>
+                    </Tooltip>
+                  </AsyncShapefileLayer>
+                </Pane>
+              ))}
+
+            {/* Marqueur central de l'UGL (Chef-lieu > Coords localité > Centre shapefile) */}
+            <UglCenterMarker
+              ugl={ugl}
+              chefLieu={chefLieu}
+              regions={resolvedRegions}
+              icon={customIcon}
+              zIndexOffset={1000 - orderIndex * 10}
+            />
           </div>
         )
       })}
